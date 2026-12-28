@@ -30,10 +30,11 @@ class CloudflareKiller : Interceptor {
     }
 
     init {
-        // Needs to clear cookies between sessions to generate new cookies.
+        // StreamDost: keep cf_clearance cookies across episodes and app restarts instead of
+        // wiping the CookieManager on every launch (that forced a fresh Cloudflare check).
         safe {
             // This can throw an exception on unsupported devices :(
-            CookieManager.getInstance().removeAllCookies(null)
+            CookieManager.getInstance().setAcceptCookie(true)
         }
     }
 
@@ -131,6 +132,8 @@ class CloudflareKiller : Interceptor {
             ) {
                 trySolveWithSavedCookies(request)
             }
+            // Persist the cf_clearance cookie so the next episode / app launch skips the check.
+            safe { CookieManager.getInstance().flush() }
         }
 
         val cookies = savedCookies[request.url.host] ?: return null

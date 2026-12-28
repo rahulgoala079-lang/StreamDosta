@@ -114,6 +114,7 @@ actual class WebViewResolver actual constructor(
                 webView?.stopLoading()
                 webView?.destroy()
                 webView = null
+                safe { CookieManager.getInstance().flush() }
                 shouldExit = true
                 Log.i(TAG, "Destroyed webview")
             }
@@ -125,12 +126,17 @@ actual class WebViewResolver actual constructor(
         main {
             try {
                 webView = WebView(
-                    (getContext() as? Context)
+                    // StreamDost: use the application context so the challenge WebView is never
+                    // attached to (or visible through) the current Activity window.
+                    (getContext() as? Context)?.applicationContext
                         ?: throw RuntimeException("No base context in WebViewResolver")
                 ).apply {
                     // Bare minimum to bypass captcha
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
+                    // StreamDost: keep the Cloudflare clearance cookie in the shared cookie jar.
+                    CookieManager.getInstance().setAcceptCookie(true)
+                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
 
                     webViewUserAgent = settings.userAgentString
                     // Don't set user agent, setting user agent will make cloudflare break.

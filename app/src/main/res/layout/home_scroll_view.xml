@@ -29,12 +29,15 @@
         android:layout_gravity="bottom"
         android:background="@drawable/streamdost_hero_gradient" />
 
+    <!-- StreamDost: pure full-bleed wallpaper - all hero overlays (logo, title, tags, badges,
+         Play / Watchlist pills) are hidden; tapping the wallpaper opens the details page. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal|bottom"
         android:layout_marginBottom="100dp"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:visibility="gone">
 
         <ImageView
             android:id="@+id/home_preview_logo"
