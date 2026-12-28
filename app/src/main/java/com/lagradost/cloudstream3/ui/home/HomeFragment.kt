@@ -8,6 +8,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.LinearLayout
+import android.graphics.drawable.GradientDrawable
 import android.view.ViewGroup
 import android.widget.AbsListView
 import android.widget.ArrayAdapter
@@ -93,6 +95,71 @@ private const val TAG = "HomeFragment"
 class HomeFragment : BaseFragment<FragmentHomeBinding>(
     BindingCreator.Bind(FragmentHomeBinding::bind)
 ) {
+
+    // ---- StreamDost category filter chips (All / Anime / Latest / Popular / Completed / Hindi / Dub / Movies / Web Series) ----
+    private val streamDostCategories = listOf(
+        "All", "Anime", "Latest", "Popular", "Completed", "Hindi / Dub", "Movies", "Web Series"
+    )
+    private var streamDostCategory: String = "All"
+    private var streamDostLastRows: List<HomeViewModel.ExpandableHomepageList>? = null
+    private val streamDostChipViews = mutableListOf<Pair<TextView, String>>()
+
+    private fun streamDostKeywords(category: String): List<String> = when (category) {
+        "Anime" -> listOf("anime")
+        "Latest" -> listOf("latest", "recent", "new", "airing", "ongoing")
+        "Popular" -> listOf("popular", "trending", "top", "hot")
+        "Completed" -> listOf("completed", "finished", "ended")
+        "Hindi / Dub" -> listOf("hindi", "dub")
+        "Movies" -> listOf("movie", "film")
+        "Web Series" -> listOf("series", "tv", "show")
+        else -> emptyList()
+    }
+
+    private fun styleStreamDostChip(chip: TextView, selected: Boolean) {
+        chip.setTextColor(if (selected) 0xFFFFFFFF.toInt() else 0xFFA1A1A6.toInt())
+        chip.background = GradientDrawable().apply {
+            cornerRadius = 100f
+            setColor(if (selected) 0xFFE50914.toInt() else 0xFF1A1A1E.toInt())
+            setStroke(2, if (selected) 0xFFE50914.toInt() else 0x1FFFFFFF)
+        }
+    }
+
+    private fun submitStreamDostRows(rows: List<HomeViewModel.ExpandableHomepageList>) {
+        streamDostLastRows = rows
+        val keywords = streamDostKeywords(streamDostCategory)
+        val filtered = if (keywords.isEmpty()) rows else rows.filter { row ->
+            val name = row.list.name.lowercase()
+            keywords.any { name.contains(it) }
+        }.ifEmpty { rows }
+        (view?.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.home_master_recycler)?.adapter as? ParentItemAdapter)
+            ?.submitList(filtered)
+    }
+
+    private fun setupStreamDostChips() {
+        val container = view?.findViewById<LinearLayout>(R.id.streamdost_chips) ?: return
+        container.removeAllViews()
+        streamDostChipViews.clear()
+        streamDostCategories.forEach { label ->
+            val chip = TextView(context).apply {
+                text = label
+                textSize = 13f
+                setPadding(36, 16, 36, 16)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = 16 }
+                setOnClickListener {
+                    streamDostCategory = label
+                    streamDostChipViews.forEach { (v, name) -> styleStreamDostChip(v, name == label) }
+                    streamDostLastRows?.let { submitStreamDostRows(it) }
+                }
+            }
+            styleStreamDostChip(chip, label == streamDostCategory)
+            streamDostChipViews.add(chip to label)
+            container.addView(chip)
+        }
+    }
+
     companion object {
         // Used for configuration changed events to fix any popups that are not attached to a fragment
         val configEvent = EmptyEvent()
@@ -701,6 +768,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             homeMasterRecycler.setHasFixedSize(true)
             homeMasterRecycler.setItemViewCacheSize(20)
             homeMasterRecycler.adapter = homeMasterAdapter
+            setupStreamDostChips()
 
             homeApiFab.isVisible = isLayout(PHONE)
 
@@ -845,7 +913,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 when (data) {
                     is Resource.Success -> {
                         val d = data.value
-                        (homeMasterRecycler.adapter as? ParentItemAdapter)?.submitList(d.values.map {
+                        submitStreamDostRows(d.values.map {
                             it.copy(
                                 list = it.list.copy(list = it.list.list.toMutableList())
                             )
