@@ -20,6 +20,9 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
@@ -770,6 +773,15 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             homeMasterRecycler.setItemViewCacheSize(20)
             homeMasterRecycler.adapter = homeMasterAdapter
             setupStreamDostChips()
+
+            // StreamDost: keep the header below the system status bar (clock / Wi-Fi / battery)
+            // so the source pill is fully visible and clickable.
+            ViewCompat.setOnApplyWindowInsetsListener(streamdostHeader) { v, insets ->
+                val topInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                v.updatePadding(top = topInset + (8 * v.resources.displayMetrics.density).toInt())
+                insets
+            }
+            ViewCompat.requestApplyInsets(streamdostHeader)
 
             // StreamDost: the source switcher now lives in the top header pill, not the floating button
             homeApiFab.isVisible = false
