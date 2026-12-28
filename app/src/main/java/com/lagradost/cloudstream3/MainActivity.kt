@@ -32,7 +32,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.core.content.edit
 import androidx.core.net.toUri
-import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -821,37 +820,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
     }
 
     private val pluginsLock = Mutex()
-    /** StreamDost: fill the sidebar "Channels & Sources" list with the loaded .cs3 providers. */
-    private fun fillSidebarChannels() {
-        val b = binding ?: return
-        val holder = b.streamdostSideChannels
-        holder.removeAllViews()
-        val homeVm = ViewModelProvider(this)[HomeViewModel::class.java]
-        val providers = allProviders.withLock { allProviders.toList() }
-        providers.forEach { api ->
-            val row = TextView(this).apply {
-                text = api.name
-                textSize = 14f
-                setTextColor(0xFFFFFFFF.toInt())
-                setPadding(36, 24, 36, 24)
-                setOnClickListener {
-                    b.streamdostDrawerLayout.closeDrawer(GravityCompat.START)
-                    try {
-                        homeVm.loadAndCancel(api.name, forceReload = true, fromUI = true)
-                        val nav = (supportFragmentManager.findFragmentById(R.id.nav_host_fragment)
-                            as? NavHostFragment)?.navController
-                        if (nav != null && nav.currentDestination?.id != R.id.navigation_home) {
-                            nav.navigate(R.id.navigation_home)
-                        }
-                    } catch (e: Exception) {
-                        Log.e(TAG, "StreamDost sidebar provider switch failed", e)
-                    }
-                }
-            }
-            holder.addView(row)
-        }
-    }
-
     private fun onAllPluginsLoaded(success: Boolean = false) {
         ioSafe {
             pluginsLock.withLock {
@@ -885,7 +853,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 }
             }
         }
-        fillSidebarChannels()
     }
 
     lateinit var viewModel: ResultViewModel2
@@ -1784,49 +1751,21 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             streamdostNavSearch.setOnClickListener { goTo(R.id.navigation_search) }
         }
 
-        // StreamDost: floating slide-over sidebar (DrawerLayout), toggled by the top pill's ≡ button.
-        binding?.apply {
-            val drawer = streamdostDrawerLayout
-            val sideNav = listOf(
-                streamdostSideWatch to R.id.navigation_home,
-                streamdostSideLibrary to R.id.navigation_library,
-                streamdostSideDownloads to R.id.navigation_downloads,
-                streamdostSideExtensions to R.id.navigation_settings_extensions,
-                streamdostSideSettings to R.id.navigation_settings
-            )
-            fun highlightSide(destId: Int) {
-                sideNav.forEach { (view, id) ->
-                    val active = id == destId
-                    view.setTextColor(if (active) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
-                    view.background =
-                        if (active) getDrawable(R.drawable.streamdost_side_active) else null
+        // StreamDost: hide the top floating pill while the Details screen is open.
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            val isDetails = destination.id == R.id.navigation_results_phone ||
+                destination.id == R.id.navigation_results_tv
+            binding?.streamdostTopNav?.isVisible = !isDetails
+        }
+        // StreamDost: the ≡ button in the top pill opens Settings.
+        binding?.streamdostNavMenu?.setOnClickListener {
+            try {
+                if (navController.currentDestination?.id != R.id.navigation_settings) {
+                    navController.navigate(R.id.navigation_settings)
                 }
+            } catch (e: Exception) {
+                Log.e(TAG, "StreamDost menu navigation failed", e)
             }
-            navController.addOnDestinationChangedListener { _, destination, _ ->
-                highlightSide(destination.id)
-                // StreamDost: hide the top floating pill on the Details screen.
-                val isDetails = destination.id == R.id.navigation_results_phone ||
-                    destination.id == R.id.navigation_results_tv
-                streamdostTopNav.isVisible = !isDetails
-            }
-            fun safeNavigate(id: Int) {
-                try {
-                    if (navController.currentDestination?.id != id) navController.navigate(id)
-                } catch (e: Exception) {
-                    Log.e(TAG, "StreamDost sidebar navigation to $id failed", e)
-                }
-            }
-            sideNav.forEach { (view, id) ->
-                view.setOnClickListener {
-                    drawer.closeDrawer(GravityCompat.START)
-                    safeNavigate(id)
-                }
-            }
-            streamdostNavMenu.setOnClickListener {
-                if (drawer.isDrawerOpen(GravityCompat.START)) drawer.closeDrawer(GravityCompat.START)
-                else drawer.openDrawer(GravityCompat.START)
-            }
-            fillSidebarChannels()
         }
 
         binding?.navView?.apply {
