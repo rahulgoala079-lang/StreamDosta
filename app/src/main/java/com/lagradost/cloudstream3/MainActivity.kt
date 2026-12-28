@@ -22,6 +22,7 @@ import android.view.WindowManager
 import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.IdRes
@@ -31,6 +32,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -1733,7 +1735,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             val goTo: (Int) -> Unit = { id ->
                 if (navController.currentDestination?.id != id) navController.navigate(id)
             }
-            streamdostNavMenu.setOnClickListener { goTo(R.id.navigation_settings) }
             streamdostNavWatch.setOnClickListener { goTo(R.id.navigation_home) }
             streamdostNavAnime.setOnClickListener {
                 nextSearchQuery = "anime"
@@ -1749,6 +1750,68 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             }
             streamdostNavLibrary.setOnClickListener { goTo(R.id.navigation_library) }
             streamdostNavSearch.setOnClickListener { goTo(R.id.navigation_search) }
+        }
+
+        // StreamDost: floating slide-over sidebar (DrawerLayout), toggled by the top pill's ≡ button.
+        binding?.apply {
+            val drawer = streamdostDrawerLayout
+            val sideNav = listOf(
+                streamdostSideWatch to R.id.navigation_home,
+                streamdostSideLibrary to R.id.navigation_library,
+                streamdostSideDownloads to R.id.navigation_downloads,
+                streamdostSideExtensions to R.id.navigation_settings_extensions,
+                streamdostSideSettings to R.id.navigation_settings
+            )
+            fun highlightSide(destId: Int) {
+                sideNav.forEach { (view, id) ->
+                    val active = id == destId
+                    view.setTextColor(if (active) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
+                    view.background =
+                        if (active) getDrawable(R.drawable.streamdost_pill_white) else null
+                }
+            }
+            navController.addOnDestinationChangedListener { _, destination, _ ->
+                highlightSide(destination.id)
+            }
+            sideNav.forEach { (view, id) ->
+                view.setOnClickListener {
+                    drawer.closeDrawer(GravityCompat.START)
+                    if (navController.currentDestination?.id != id) navController.navigate(id)
+                }
+            }
+            streamdostNavMenu.setOnClickListener {
+                if (drawer.isDrawerOpen(GravityCompat.START)) drawer.closeDrawer(GravityCompat.START)
+                else drawer.openDrawer(GravityCompat.START)
+            }
+            // Keep the floating sidebar clear of the status bar.
+            ViewCompat.setOnApplyWindowInsetsListener(streamdostSidebar) { v, insets ->
+                val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                v.updatePadding(top = top + (18 * resources.displayMetrics.density).toInt())
+                insets
+            }
+            ViewCompat.requestApplyInsets(streamdostSidebar)
+
+            // Channels & Sources: every active .cs3 provider, tap to switch the source.
+            val homeVm = ViewModelProvider(this@MainActivity)[HomeViewModel::class.java]
+            val channelHolder = streamdostSideChannels
+            channelHolder.removeAllViews()
+            val providers = allProviders.withLock { allProviders.toList() }
+            providers.forEach { api ->
+                val row = TextView(this@MainActivity).apply {
+                    text = api.name
+                    textSize = 14f
+                    setTextColor(0xFFFFFFFF.toInt())
+                    setPadding(36, 26, 36, 26)
+                    setOnClickListener {
+                        homeVm.loadAndCancel(api.name, forceReload = true, fromUI = true)
+                        drawer.closeDrawer(GravityCompat.START)
+                        if (navController.currentDestination?.id != R.id.navigation_home) {
+                            navController.navigate(R.id.navigation_home)
+                        }
+                    }
+                }
+                channelHolder.addView(row)
+            }
         }
 
         binding?.navView?.apply {
