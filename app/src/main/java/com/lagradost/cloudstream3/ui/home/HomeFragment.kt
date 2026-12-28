@@ -750,6 +750,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             //homeChangeApiLoading.setOnClickListener(apiChangeClickListener)
             //homeChangeApiLoading.setOnClickListener(apiChangeClickListener)
             homeApiFab.setOnClickListener(apiChangeClickListener)
+            streamdostSourcePill.setOnClickListener(apiChangeClickListener)
             homeApiFab.setOnLongClickListener {
                 if (currentApiName == noneApi.name) return@setOnLongClickListener false
                 homeViewModel.loadAndCancel(currentApiName, forceReload = true, fromUI = true)
@@ -770,7 +771,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             homeMasterRecycler.adapter = homeMasterAdapter
             setupStreamDostChips()
 
-            homeApiFab.isVisible = isLayout(PHONE)
+            // StreamDost: the source switcher now lives in the top header pill, not the floating button
+            homeApiFab.isVisible = false
 
             homePreviewReloadProvider.setOnClickListener {
                 homeViewModel.loadAndCancel(
@@ -896,6 +898,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             val displayApiName = context?.getDisplayName(apiName) ?: apiName
             binding.apply {
                 homeApiFab.text = displayApiName
+                streamdostSourcePill.text = displayApiName
                 homeChangeApi.text = displayApiName
                 homePreviewReloadProvider.isGone = (apiName == noneApi.name)
                 homePreviewSearchButton.isGone = (apiName == noneApi.name)

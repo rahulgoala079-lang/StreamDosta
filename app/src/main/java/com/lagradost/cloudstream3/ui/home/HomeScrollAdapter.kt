@@ -72,6 +72,12 @@ class HomeScrollAdapter(
                     titleView = binding.homeScrollPreviewTitle,
                     logoView = binding.homePreviewLogo
                 )
+                binding.homeScrollPlay.setOnClickListener { view ->
+                    callback.invoke(view, position, item)
+                }
+                binding.homeScrollWatchlist.setOnClickListener { view ->
+                    callback.invoke(view, position, item)
+                }
             }
 
             is HomeScrollViewTvBinding -> {
