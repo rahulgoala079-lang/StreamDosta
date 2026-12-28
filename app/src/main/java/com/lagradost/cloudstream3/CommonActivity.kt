@@ -79,10 +79,11 @@ object CommonActivity {
      * While set, [activity] returns null so a plugin cannot open its own promo/donation pop-ups
      * (e.g. the "Support Phisher Repo" dialog) on top of the app UI.
      */
-    private val pluginActivityGuard = ThreadLocal<Boolean>()
+    @PublishedApi
+    internal val pluginActivityGuard = ThreadLocal<Boolean>()
 
-    /** Runs [block] with [activity] hidden — used around every plugin entry point. */
-    fun <T> withoutActivity(block: () -> T): T {
+    /** Runs [block] with [activity] hidden — used around every plugin entry point. Inline so suspend provider calls can run inside it. */
+    inline fun <T> withoutActivity(block: () -> T): T {
         pluginActivityGuard.set(true)
         try {
             return block()

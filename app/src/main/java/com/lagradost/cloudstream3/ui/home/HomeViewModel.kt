@@ -244,7 +244,9 @@ class HomeViewModel : ViewModel() {
                 }
 
                 val nextPage = current.currentPage + 1
-                val next = getMainPage(nextPage, mainPage.indexOfFirst { it.name == name })
+                val next = com.lagradost.cloudstream3.CommonActivity.withoutActivity {
+                    getMainPage(nextPage, mainPage.indexOfFirst { it.name == name })
+                }
                 if (next is Resource.Success) {
                     next.value.filterNotNull().forEach { main ->
                         main.items.forEach { newList ->
@@ -302,7 +304,7 @@ class HomeViewModel : ViewModel() {
         }
 
         val add = addItems.amap { searchResponse ->
-            repo?.load(searchResponse.url)
+            com.lagradost.cloudstream3.CommonActivity.withoutActivity { repo?.load(searchResponse.url) }
         }.mapNotNull { if (it != null && it is Resource.Success) it.value else null }
         current.addAll(add)
         return add.size
@@ -338,7 +340,7 @@ class HomeViewModel : ViewModel() {
         // cancel the current preview expand as that is no longer relevant
         addJob?.cancel()
 
-        when (val data = repo?.getMainPage(1, null)) {
+        when (val data = com.lagradost.cloudstream3.CommonActivity.withoutActivity { repo?.getMainPage(1, null) }) {
             is Resource.Success -> {
                 try {
                     expandable.clear()

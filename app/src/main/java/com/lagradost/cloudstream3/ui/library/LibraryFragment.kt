@@ -320,6 +320,10 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
         }
 
         binding.apply {
+            libraryEmptyState.findViewById<View>(R.id.library_empty_browse)?.setOnClickListener {
+                activity?.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.nav_view)
+                    ?.selectedItemId = R.id.navigation_home
+            }
             viewpager.offscreenPageLimit = 2
             viewpager.reduceDragSensitivity()
             searchBar.setExpanded(true)
@@ -354,7 +358,8 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     val showNotice = pages.all { it.items.isEmpty() }
 
                     binding.apply {
-                        emptyListTextview.isVisible = showNotice
+                        emptyListTextview.isVisible = false
+                        libraryEmptyState.isVisible = showNotice
                         if (showNotice) {
                             if (libraryViewModel.availableApiNames.size > 1) {
                                 emptyListTextview.setText(R.string.empty_library_logged_in_message)

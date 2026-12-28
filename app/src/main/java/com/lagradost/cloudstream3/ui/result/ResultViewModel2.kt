@@ -1283,7 +1283,7 @@ class ResultViewModel2 : ViewModel() {
         }
         try {
             updatePage()
-            tempGenerator.generateLinks(
+            com.lagradost.cloudstream3.CommonActivity.withoutActivity { tempGenerator.generateLinks(
                 clearCache,
                 sourceTypes = sourceTypes,
                 callback = { (link, _) ->
@@ -1298,7 +1298,7 @@ class ResultViewModel2 : ViewModel() {
                 },
                 isCasting = isCasting,
                 offset = 0
-            )
+            ) }
         } catch (_: CancellationException) {
             // Do nothing
         } catch (e: Exception) {
@@ -2661,7 +2661,7 @@ class ResultViewModel2 : ViewModel() {
             val repo = APIRepository(api)
             currentRepo = repo
 
-            when (val data = repo.load(validUrl)) {
+            when (val data = com.lagradost.cloudstream3.CommonActivity.withoutActivity { repo.load(validUrl) }) {
                 is Resource.Failure -> {
                     _page.postValue(data)
                 }
