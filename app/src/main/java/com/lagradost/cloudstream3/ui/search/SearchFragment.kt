@@ -461,6 +461,8 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                     searchAutofitResults.isVisible = !showHistory && !isAdvancedSearch
                     // Hide suggestions when showing history or showing search results
                     searchSuggestionsRecycler.isVisible = !showHistory && isSearchSuggestionsEnabled
+                    // StreamDost: Explore Categories grid only while the search box is empty
+                    searchCategories.isVisible = showHistory
                 }
 
                 return true
@@ -650,6 +652,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
             //searchMasterRecycler.setLinearListLayout(isHorizontal = false, nextRight = FOCUS_SELF)
 
             searchMasterRecycler.layoutManager = GridLayoutManager(context, 1)
+            setupSearchCategories()
 
             // Automatically search the specified query, this allows the app search to launch from intent
             var sq =
@@ -704,5 +707,22 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
         }
 
         searchViewModel.updateHistory()
+    }
+
+    /** StreamDost: tapping an Explore Categories card fills the search box and searches that keyword. */
+    private fun setupSearchCategories() {
+        val items = listOf(
+            R.id.search_cat_anime to "anime",
+            R.id.search_cat_hindi to "hindi dubbed",
+            R.id.search_cat_new to "new episodes",
+            R.id.search_cat_movies to "popular movies",
+            R.id.search_cat_completed to "completed series",
+            R.id.search_cat_action to "action sci-fi"
+        )
+        items.forEach { (id, keyword) ->
+            binding?.root?.findViewById<View>(id)?.setOnClickListener {
+                binding?.mainSearch?.setQuery(keyword, true)
+            }
+        }
     }
 }
