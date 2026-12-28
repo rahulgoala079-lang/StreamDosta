@@ -15,10 +15,10 @@
         android:layout_gravity="top"
         android:orientation="vertical"
         android:background="#000000"
-        android:paddingTop="10dp"
+        android:paddingTop="44dp"
         android:paddingBottom="6dp"
-        android:elevation="12dp"
-        android:translationZ="12dp"
+        android:elevation="16dp"
+        android:translationZ="16dp"
         android:clickable="true"
         android:focusable="true">
 

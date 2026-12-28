@@ -774,6 +774,15 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             homeMasterRecycler.adapter = homeMasterAdapter
             setupStreamDostChips()
 
+            // StreamDost: keep the top bar below the status bar (clock / battery) and above the content.
+            ViewCompat.setOnApplyWindowInsetsListener(streamdostHeader) { v, insets ->
+                val topInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                val minTop = (44 * v.resources.displayMetrics.density).toInt()
+                v.updatePadding(top = maxOf(topInset, minTop))
+                insets
+            }
+            ViewCompat.requestApplyInsets(streamdostHeader)
+
             // StreamDost: the source switcher now lives in the top header pill, not the floating button
             homeApiFab.isVisible = false
 

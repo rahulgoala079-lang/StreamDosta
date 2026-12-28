@@ -722,7 +722,8 @@ class HomeParentItemAdapterPreview(
         }
 
         private fun updateResume(resumeWatching: List<SearchResponse>) {
-            resumeHolder.isVisible = resumeWatching.isNotEmpty()
+            // StreamDost: Continue Watching is removed from Home (history stays in the Library tab)
+            resumeHolder.isVisible = false
             resumeAdapter.submitList(resumeWatching)
 
             if (
