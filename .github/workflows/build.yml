@@ -2,7 +2,6 @@ name: StreamDost APK
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +31,7 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Build stable debug APK
+      - name: Build stable debug APK (signed with keystore.jks)
         run: ./gradlew :app:assembleStableDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact

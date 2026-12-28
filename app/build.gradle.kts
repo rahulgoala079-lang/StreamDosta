@@ -85,6 +85,16 @@ android {
     }
 
     signingConfigs {
+        // Fixed personal signing key committed at the repository root (keystore.jks, alias
+        // streamdost). Every CI build is signed with the same key, so a new APK updates the
+        // installed one in place instead of failing with a signature mismatch.
+        create("streamdost") {
+            storeFile = rootProject.file("keystore.jks")
+            storePassword = "streamdost123"
+            keyAlias = "streamdost"
+            keyPassword = "streamdost123"
+        }
+
         // We just use SIGNING_KEY_ALIAS here since it won't change
         // so won't kill the configuration cache.
         if (System.getenv("SIGNING_KEY_ALIAS") != null) {
@@ -154,6 +164,7 @@ android {
         }
         debug {
             isDebuggable = true
+            signingConfig = signingConfigs.getByName("streamdost")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
