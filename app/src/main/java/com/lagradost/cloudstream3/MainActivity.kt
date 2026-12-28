@@ -10,6 +10,8 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Bundle
+import android.os.Looper
+import android.os.Handler
 import android.util.AttributeSet
 import android.util.Log
 import android.view.Gravity
@@ -18,6 +20,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.widget.CheckBox
 import android.widget.ImageView
@@ -649,6 +652,73 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
     }
 
+    // ---- StreamDost: hide third-party .cs3 "Quick security check" (Cloudflare) dialogs ----
+    private val cfDialogHandler = Handler(Looper.getMainLooper())
+    private val cfDialogHiddenWindows = mutableSetOf<Int>()
+
+    private val cfGlobalLayoutListener = ViewTreeObserver.OnGlobalLayoutListener {
+        hideExtensionCloudflareDialogs()
+    }
+
+    private val cfDialogWatcher = object : Runnable {
+        override fun run() {
+            hideExtensionCloudflareDialogs()
+            cfDialogHandler.postDelayed(this, 300L)
+        }
+    }
+
+    /** True when this view tree shows the extension's Cloudflare "Quick security check" dialog. */
+    private fun viewTreeHasCloudflareCheck(view: View): Boolean {
+        if (view is TextView) {
+            val text = view.text?.toString() ?: ""
+            if (text.contains("Quick security check", ignoreCase = true) ||
+                text.contains("protected by Cloudflare", ignoreCase = true)
+            ) return true
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                if (viewTreeHasCloudflareCheck(view.getChildAt(i))) return true
+            }
+        }
+        return false
+    }
+
+    /**
+     * Walks every window root (dialogs included) and shrinks a Cloudflare "Quick security check"
+     * dialog to 1dp x 1dp, transparent and untouchable. The dialog is NOT dismissed, so the
+     * extension's WebView keeps solving the challenge in the background.
+     */
+    @Suppress("UNCHECKED_CAST")
+    private fun hideExtensionCloudflareDialogs() {
+        try {
+            val wmgClass = Class.forName("android.view.WindowManagerGlobal")
+            val wmg = wmgClass.getMethod("getInstance").invoke(null)
+            val viewsField = wmgClass.getDeclaredField("mViews").apply { isAccessible = true }
+            val roots = viewsField.get(wmg) as? List<View> ?: return
+            val ownDecor = window?.decorView
+            for (root in roots.toList()) {
+                if (root === ownDecor) continue
+                val key = System.identityHashCode(root)
+                if (key in cfDialogHiddenWindows) continue
+                if (!viewTreeHasCloudflareCheck(root)) continue
+                val lp = root.layoutParams as? WindowManager.LayoutParams ?: continue
+                lp.width = 1
+                lp.height = 1
+                lp.alpha = 0f
+                lp.flags = lp.flags or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                val wm = root.context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+                wm?.updateViewLayout(root, lp)
+                root.alpha = 0f
+                cfDialogHiddenWindows.add(key)
+                Log.i(TAG, "StreamDost: hid an extension Cloudflare check dialog")
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "StreamDost: cloudflare dialog watcher failed", t)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         afterPluginsLoadedEvent += ::onAllPluginsLoaded
@@ -660,10 +730,24 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         } catch (e: Exception) {
             logError(e)
         }
+        // StreamDost: watch for extension "Quick security check" dialogs and hide them.
+        try {
+            window?.decorView?.viewTreeObserver?.addOnGlobalLayoutListener(cfGlobalLayoutListener)
+            cfDialogHandler.removeCallbacks(cfDialogWatcher)
+            cfDialogHandler.post(cfDialogWatcher)
+        } catch (t: Throwable) {
+            Log.w(TAG, "StreamDost: could not start the cloudflare dialog watcher", t)
+        }
     }
 
     override fun onPause() {
         super.onPause()
+        try {
+            cfDialogHandler.removeCallbacks(cfDialogWatcher)
+            window?.decorView?.viewTreeObserver?.removeOnGlobalLayoutListener(cfGlobalLayoutListener)
+        } catch (t: Throwable) {
+            Log.w(TAG, "StreamDost: could not stop the cloudflare dialog watcher", t)
+        }
 
         // Start any delayed updates
         if (ApkInstaller.delayedInstaller?.startInstallation() == true) {
@@ -1751,16 +1835,29 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             streamdostNavSearch.setOnClickListener { goTo(R.id.navigation_search) }
         }
 
-        // StreamDost: hide the top floating pill while the Details screen is open.
+        // StreamDost: keep the top floating pill visible everywhere except the Details screen,
+        // and highlight the ≡ button while the Settings screen is open.
         navController.addOnDestinationChangedListener { _, destination, _ ->
             val isDetails = destination.id == R.id.navigation_results_phone ||
                 destination.id == R.id.navigation_results_tv
-            binding?.streamdostTopNav?.isVisible = !isDetails
+            binding?.let { b ->
+                b.streamdostTopNav?.isVisible = !isDetails
+                val onSettings = destination.id == R.id.navigation_settings
+                b.streamdostNavMenu?.setTextColor(
+                    if (onSettings) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
+                )
+                b.streamdostNavMenu?.background =
+                    if (onSettings) getDrawable(R.drawable.streamdost_pill_white) else null
+            }
         }
-        // StreamDost: the ≡ button in the top pill opens Settings.
+        // StreamDost: the ≡ button toggles Settings - open it, or close it if already open.
         binding?.streamdostNavMenu?.setOnClickListener {
             try {
-                if (navController.currentDestination?.id != R.id.navigation_settings) {
+                if (navController.currentDestination?.id == R.id.navigation_settings) {
+                    if (!navController.popBackStack()) {
+                        navController.navigate(R.id.navigation_home)
+                    }
+                } else {
                     navController.navigate(R.id.navigation_settings)
                 }
             } catch (e: Exception) {
