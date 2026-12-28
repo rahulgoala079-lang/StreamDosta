@@ -821,6 +821,37 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
     }
 
     private val pluginsLock = Mutex()
+    /** StreamDost: fill the sidebar "Channels & Sources" list with the loaded .cs3 providers. */
+    private fun fillSidebarChannels() {
+        val b = binding ?: return
+        val holder = b.streamdostSideChannels
+        holder.removeAllViews()
+        val homeVm = ViewModelProvider(this)[HomeViewModel::class.java]
+        val providers = allProviders.withLock { allProviders.toList() }
+        providers.forEach { api ->
+            val row = TextView(this).apply {
+                text = api.name
+                textSize = 14f
+                setTextColor(0xFFFFFFFF.toInt())
+                setPadding(36, 24, 36, 24)
+                setOnClickListener {
+                    b.streamdostDrawerLayout.closeDrawer(GravityCompat.START)
+                    try {
+                        homeVm.loadAndCancel(api.name, forceReload = true, fromUI = true)
+                        val nav = (supportFragmentManager.findFragmentById(R.id.nav_host_fragment)
+                            as? NavHostFragment)?.navController
+                        if (nav != null && nav.currentDestination?.id != R.id.navigation_home) {
+                            nav.navigate(R.id.navigation_home)
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "StreamDost sidebar provider switch failed", e)
+                    }
+                }
+            }
+            holder.addView(row)
+        }
+    }
+
     private fun onAllPluginsLoaded(success: Boolean = false) {
         ioSafe {
             pluginsLock.withLock {
@@ -854,6 +885,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 }
             }
         }
+        fillSidebarChannels()
     }
 
     lateinit var viewModel: ResultViewModel2
@@ -1767,51 +1799,30 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     val active = id == destId
                     view.setTextColor(if (active) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
                     view.background =
-                        if (active) getDrawable(R.drawable.streamdost_pill_white) else null
+                        if (active) getDrawable(R.drawable.streamdost_side_active) else null
                 }
             }
             navController.addOnDestinationChangedListener { _, destination, _ ->
                 highlightSide(destination.id)
             }
+            fun safeNavigate(id: Int) {
+                try {
+                    if (navController.currentDestination?.id != id) navController.navigate(id)
+                } catch (e: Exception) {
+                    Log.e(TAG, "StreamDost sidebar navigation to $id failed", e)
+                }
+            }
             sideNav.forEach { (view, id) ->
                 view.setOnClickListener {
                     drawer.closeDrawer(GravityCompat.START)
-                    if (navController.currentDestination?.id != id) navController.navigate(id)
+                    safeNavigate(id)
                 }
             }
             streamdostNavMenu.setOnClickListener {
                 if (drawer.isDrawerOpen(GravityCompat.START)) drawer.closeDrawer(GravityCompat.START)
                 else drawer.openDrawer(GravityCompat.START)
             }
-            // Keep the floating sidebar clear of the status bar.
-            ViewCompat.setOnApplyWindowInsetsListener(streamdostSidebar) { v, insets ->
-                val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-                v.updatePadding(top = top + (18 * resources.displayMetrics.density).toInt())
-                insets
-            }
-            ViewCompat.requestApplyInsets(streamdostSidebar)
-
-            // Channels & Sources: every active .cs3 provider, tap to switch the source.
-            val homeVm = ViewModelProvider(this@MainActivity)[HomeViewModel::class.java]
-            val channelHolder = streamdostSideChannels
-            channelHolder.removeAllViews()
-            val providers = allProviders.withLock { allProviders.toList() }
-            providers.forEach { api ->
-                val row = TextView(this@MainActivity).apply {
-                    text = api.name
-                    textSize = 14f
-                    setTextColor(0xFFFFFFFF.toInt())
-                    setPadding(36, 26, 36, 26)
-                    setOnClickListener {
-                        homeVm.loadAndCancel(api.name, forceReload = true, fromUI = true)
-                        drawer.closeDrawer(GravityCompat.START)
-                        if (navController.currentDestination?.id != R.id.navigation_home) {
-                            navController.navigate(R.id.navigation_home)
-                        }
-                    }
-                }
-                channelHolder.addView(row)
-            }
+            fillSidebarChannels()
         }
 
         binding?.navView?.apply {
