@@ -88,11 +88,11 @@ android {
         // Fixed personal signing key committed at the repository root (keystore.jks, alias
         // streamdost). Every CI build is signed with the same key, so a new APK updates the
         // installed one in place instead of failing with a signature mismatch.
-        create("streamdost") {
-            storeFile = rootProject.file("keystore.jks")
-            storePassword = "streamdost123"
-            keyAlias = "streamdost"
-            keyPassword = "streamdost123"
+        create("streamdosta") {
+            storeFile = rootProject.file("streamdosta.jks")
+            storePassword = "streamdosta123"
+            keyAlias = "streamdosta"
+            keyPassword = "streamdosta123"
         }
 
         // We just use SIGNING_KEY_ALIAS here since it won't change
@@ -116,7 +116,8 @@ android {
         applicationId = "com.streamdost.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = libs.versions.versionCode.get().toInt()
+        // Auto-increment on every GitHub Actions run so each APK installs as an in-place update.
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 100
         versionName = libs.versions.versionName.get()
 
         manifestPlaceholders["target_sdk_version"] = libs.versions.targetSdk.get()
@@ -157,6 +158,7 @@ android {
             isDebuggable = false
             isMinifyEnabled = false
             isShrinkResources = false
+            signingConfig = signingConfigs.getByName("streamdosta")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -164,7 +166,7 @@ android {
         }
         debug {
             isDebuggable = true
-            signingConfig = signingConfigs.getByName("streamdost")
+            signingConfig = signingConfigs.getByName("streamdosta")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -180,10 +182,10 @@ android {
         create("prerelease") {
             dimension = "state"
             applicationIdSuffix = ".prerelease"
-            if (signingConfigs.names.contains("prerelease")) {
-                signingConfig = signingConfigs.getByName("prerelease")
+            signingConfig = if (signingConfigs.names.contains("prerelease")) {
+                signingConfigs.getByName("prerelease")
             } else {
-                logger.warn("No prerelease signing config!")
+                signingConfigs.getByName("streamdosta")
             }
             versionNameSuffix = "-PRE"
             versionCode = (System.currentTimeMillis() / 60000).toInt()

@@ -217,6 +217,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             // Span settings
             binding.homeExpandedRecycler.spanCount = context.getSpanCount(item.isHorizontalImages)
             binding.homeExpandedRecycler.setRecycledViewPool(SearchAdapter.sharedPool)
+            binding.homeExpandedRecycler.setHasFixedSize(true)
+            binding.homeExpandedRecycler.setItemViewCacheSize(20)
             binding.homeExpandedRecycler.adapter =
                 SearchAdapter(binding.homeExpandedRecycler,item.isHorizontalImages) { callback ->
                     handleSearchClickCallback(callback)
@@ -696,6 +698,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 homeViewModel, accountViewModel
             )
             homeMasterRecycler.setRecycledViewPool(ParentItemAdapter.sharedPool)
+            homeMasterRecycler.setHasFixedSize(true)
+            homeMasterRecycler.setItemViewCacheSize(20)
             homeMasterRecycler.adapter = homeMasterAdapter
 
             homeApiFab.isVisible = isLayout(PHONE)

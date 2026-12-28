@@ -25,7 +25,7 @@
     <View
         android:id="@+id/title_shadow"
         android:layout_width="match_parent"
-        android:layout_height="300dp"
+        android:layout_height="420dp"
         android:layout_gravity="bottom"
         android:background="@drawable/background_shadow" />
 
@@ -53,9 +53,10 @@
             android:gravity="center"
             android:paddingHorizontal="30dp"
             android:paddingBottom="10dp"
-            android:textColor="?attr/white"
-            android:textSize="17sp"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
             android:textStyle="bold"
+            android:letterSpacing="0.01"
             tools:text="The Perfect Run" />
         <!--<TextView
             android:paddingStart="30dp"
