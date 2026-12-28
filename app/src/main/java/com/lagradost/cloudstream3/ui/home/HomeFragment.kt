@@ -119,11 +119,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     }
 
     private fun styleStreamDostChip(chip: TextView, selected: Boolean) {
-        chip.setTextColor(if (selected) 0xFFFFFFFF.toInt() else 0xFFA1A1A6.toInt())
+        chip.setTextColor(if (selected) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
         chip.background = GradientDrawable().apply {
             cornerRadius = 100f
-            setColor(if (selected) 0xFFE50914.toInt() else 0xFF1A1A1E.toInt())
-            setStroke(2, if (selected) 0xFFE50914.toInt() else 0x1FFFFFFF)
+            setColor(if (selected) 0xFFFFFFFF.toInt() else 0xFF1C1C1E.toInt())
+            setStroke(2, if (selected) 0xFFFFFFFF.toInt() else 0x1FFFFFFF)
         }
     }
 

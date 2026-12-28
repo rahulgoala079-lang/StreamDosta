@@ -3,5 +3,5 @@
     <item android:color="#FFFFFFFF" android:state_checked="true"/>
     <item android:color="#FFFFFFFF" android:state_focused="true"/>
     <item android:color="#FFFFFFFF" android:state_selected="true"/>
-    <item android:color="#A1A1A6" android:state_checked="false"/>
+    <item android:color="#8E8E93" android:state_checked="false"/>
 </selector>
