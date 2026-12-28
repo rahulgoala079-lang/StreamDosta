@@ -48,7 +48,7 @@
                 android:layout_marginStart="5dp"
                 android:layout_gravity="center_vertical|start"
                 android:src="@drawable/bookmark_star_24px"
-                app:tint="?attr/white" />
+                app:tint="?attr/white" />>
         </LinearLayout>
 
         <LinearLayout
@@ -57,7 +57,8 @@
                 android:layout_height="50dp"
                 android:id="@+id/media_route_button_holder"
                 android:animateLayoutChanges="true"
-                android:layout_gravity="center_vertical|end">
+                android:layout_gravity="center_vertical|end"
+                            android:visibility="gone">
 
             <androidx.mediarouter.app.MediaRouteButton
                     android:layout_gravity="end|center_vertical"
@@ -86,7 +87,7 @@
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/baseline_notifications_none_24"
                     android:layout_gravity="end|center_vertical"
-                    app:tint="?attr/textColor" />
+                    app:tint="?attr/textColor" />>
 
             <ImageView
                 android:nextFocusUp="@id/result_back"
@@ -121,7 +122,8 @@
                     android:src="@drawable/ic_outline_share_24"
                     android:layout_gravity="end|center_vertical"
                     android:contentDescription="@string/result_share"
-                    app:tint="?attr/textColor" />
+                    app:tint="?attr/textColor"
+                            android:visibility="gone" />>
 
             <ImageView
                     android:nextFocusUp="@id/result_back"
@@ -139,7 +141,8 @@
                     android:src="@drawable/ic_baseline_public_24"
                     android:layout_gravity="end|center_vertical"
                     android:contentDescription="@string/result_open_in_browser"
-                    app:tint="?attr/textColor" />
+                    app:tint="?attr/textColor"
+                            android:visibility="gone" />>
 
             <ImageView
                     android:nextFocusUp="@id/result_back"
@@ -157,7 +160,8 @@
                     android:src="@drawable/search_icon"
                     android:layout_gravity="end|center_vertical"
                     android:contentDescription="@string/result_open_in_browser"
-                    app:tint="?attr/textColor" />
+                    app:tint="?attr/textColor"
+                            android:visibility="gone" />>
             <ImageView
                     tools:visibility="visible"
                     android:visibility="gone"
@@ -175,7 +179,7 @@
                     android:src="@drawable/baseline_list_alt_24"
                     android:layout_gravity="end|center_vertical"
                     android:contentDescription="@string/result_open_in_browser"
-                    app:tint="?attr/textColor" />
+                    app:tint="?attr/textColor" />>
         </LinearLayout>
     </FrameLayout>
 
@@ -241,7 +245,7 @@
                     android:id="@+id/result_bookmark_fab"
                     app:icon="@drawable/ic_baseline_bookmark_24"
                     style="@style/ExtendedFloatingActionButton"
-                    tools:ignore="ContentDescription" />
+                    tools:ignore="ContentDescription" />>
 
             <fragment
                     app:customCastBackgroundColor="?attr/primaryBlackBackground"

@@ -279,7 +279,8 @@
 
                         <include
                             android:id="@+id/fragment_trailer"
-                            layout="@layout/fragment_trailer" />
+                            layout="@layout/fragment_trailer"
+                            android:visibility="gone" />>
                     </FrameLayout>
 
                     <FrameLayout
@@ -478,7 +479,8 @@
                         android:maxLines="2"
                         android:textColor="?attr/grayTextColor"
                         android:textSize="15sp"
-                        tools:text="Cast: Joe Ligma" />
+                        tools:text="Cast: Joe Ligma"
+                            android:visibility="gone" />>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/result_cast_items"
@@ -497,7 +499,8 @@
                         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                         tools:itemCount="2"
                         tools:listitem="@layout/cast_item"
-                        tools:visibility="visible" />
+                        tools:visibility="visible"
+                            android:visibility="gone" />>
 
                     <TextView
                         android:id="@+id/result_vpn"
@@ -535,13 +538,14 @@
                         android:textColor="?attr/textColor"
                         android:textSize="17sp"
                         android:textStyle="normal"
-                        android:visibility="gone" />
+                        android:visibility="gone" />>
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/result_tag"
                         style="@style/ChipParent"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content"
+                            android:visibility="gone" />>
                     <!--<com.lagradost.cloudstream3.widget.FlowLayout
                             android:id="@+id/result_tag"
                             android:layout_width="match_parent"

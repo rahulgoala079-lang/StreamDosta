@@ -1804,6 +1804,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             }
             navController.addOnDestinationChangedListener { _, destination, _ ->
                 highlightSide(destination.id)
+                // StreamDost: hide the top floating pill on the Details screen.
+                val isDetails = destination.id == R.id.navigation_results_phone ||
+                    destination.id == R.id.navigation_results_tv
+                streamdostTopNav.isVisible = !isDetails
             }
             fun safeNavigate(id: Int) {
                 try {

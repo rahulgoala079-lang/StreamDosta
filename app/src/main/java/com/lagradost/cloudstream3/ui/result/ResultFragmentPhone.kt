@@ -793,7 +793,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
 
         observeNullable(viewModel.subscribeStatus) { isSubscribed ->
-            binding.resultSubscribe.isVisible = isSubscribed != null
+            binding.resultSubscribe.isVisible = false // StreamDost: top-bar clutter hidden
             if (isSubscribed == null) return@observeNullable
 
             val drawable = if (isSubscribed) {
@@ -1010,7 +1010,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                         true
                     )
 
-                    resultCastItems.isGone = !showCast || d.actors.isNullOrEmpty()
+                    resultCastItems.isGone = true // StreamDost: cast row hidden
                     (resultCastItems.adapter as? ActorAdaptor)?.submitList(if (showCast) d.actors else emptyList())
 
                     if (d.contentRatingText == null) {
@@ -1064,7 +1064,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     resultErrorText.text = storedData.url.plus("\n") + data.errorString
                 }
 
-                binding.resultBookmarkFab.isVisible = data is Resource.Success
+                binding.resultBookmarkFab.isVisible = false // StreamDost: floating bookmark hidden
                 resultFinishLoading.isVisible = data is Resource.Success
 
                 resultLoading.isVisible = data is Resource.Loading
@@ -1121,7 +1121,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
 
             val newList = list.filter { it.isSynced && it.hasAccount }
 
-            binding.resultMiniSync.isVisible = newList.isNotEmpty()
+            binding.resultMiniSync.isVisible = false // StreamDost: sync icons hidden
         }
 
 
@@ -1473,7 +1473,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
 
         binding?.apply {
-            resultRecommendationsBtt.isGone = isInvalid
+            resultRecommendationsBtt.isGone = true // StreamDost: recommendations arrow hidden
             resultRecommendationsBtt.setOnClickListener {
                 val nextFocusDown = if (resultOverlappingPanels.getSelectedPanel().ordinal == 1) {
                     resultOverlappingPanels.openEndPanel()
