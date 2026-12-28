@@ -666,10 +666,12 @@ object PluginManager {
             synchronized(urlPlugins) {
                 urlPlugins[data.url ?: filePath] = pluginInstance
             }
+            // Suppress plugin promo / donation pop-ups: during load() the plugin cannot reach
+            // the current Activity (CommonActivity.activity returns null on this thread).
             if (pluginInstance is Plugin) {
-                pluginInstance.load(context)
+                com.lagradost.cloudstream3.CommonActivity.withoutActivity { pluginInstance.load(context) }
             } else {
-                pluginInstance.load()
+                com.lagradost.cloudstream3.CommonActivity.withoutActivity { pluginInstance.load() }
             }
             Log.i(TAG, "Loaded plugin ${data.internalName} successfully")
             currentlyLoading = null

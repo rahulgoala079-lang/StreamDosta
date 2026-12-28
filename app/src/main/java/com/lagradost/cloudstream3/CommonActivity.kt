@@ -74,9 +74,26 @@ enum class FocusDirection {
 
 object CommonActivity {
 
+    /**
+     * True on threads that are currently executing third-party .cs3 plugin code.
+     * While set, [activity] returns null so a plugin cannot open its own promo/donation pop-ups
+     * (e.g. the "Support Phisher Repo" dialog) on top of the app UI.
+     */
+    private val pluginActivityGuard = ThreadLocal<Boolean>()
+
+    /** Runs [block] with [activity] hidden — used around every plugin entry point. */
+    fun <T> withoutActivity(block: () -> T): T {
+        pluginActivityGuard.set(true)
+        try {
+            return block()
+        } finally {
+            pluginActivityGuard.remove()
+        }
+    }
+
     private var _activity: WeakReference<Activity>? = null
     var activity
-        get() = _activity?.get()
+        get() = if (pluginActivityGuard.get() == true) null else _activity?.get()
         private set(value) {
             _activity = WeakReference(value)
         }
