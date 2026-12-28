@@ -774,15 +774,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             homeMasterRecycler.adapter = homeMasterAdapter
             setupStreamDostChips()
 
-            // StreamDost: keep the header below the system status bar (clock / Wi-Fi / battery)
-            // so the source pill is fully visible and clickable.
-            ViewCompat.setOnApplyWindowInsetsListener(streamdostHeader) { v, insets ->
-                val topInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-                v.updatePadding(top = topInset + (8 * v.resources.displayMetrics.density).toInt())
-                insets
-            }
-            ViewCompat.requestApplyInsets(streamdostHeader)
-
             // StreamDost: the source switcher now lives in the top header pill, not the floating button
             homeApiFab.isVisible = false
 

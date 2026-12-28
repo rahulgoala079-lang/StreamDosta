@@ -31,6 +31,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.core.view.children
 import androidx.core.view.get
 import androidx.core.view.isGone
@@ -563,7 +566,8 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
         binding?.apply {
             navRailView.isVisible = isNavVisible && isLandscape()
-            navView.isVisible = isNavVisible && !isLandscape()
+            // StreamDost: the bottom bar stays hidden, navigation lives in the top floating pill
+            navView.isVisible = false
             navHostFragment.apply {
                 val marginPx = resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
                 layoutParams =
@@ -1715,6 +1719,37 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             .build()*/
 
         val rippleColor = ColorStateList.valueOf(getResourceColor(R.attr.colorPrimary, 0.1f))
+
+        // StreamDost: top floating frosted pill navigation.
+        binding?.apply {
+            streamdostTopNav?.let { pill ->
+                ViewCompat.setOnApplyWindowInsetsListener(pill) { v, insets ->
+                    val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                    v.updatePadding(top = top + (8 * resources.displayMetrics.density).toInt())
+                    insets
+                }
+                ViewCompat.requestApplyInsets(pill)
+            }
+            val goTo: (Int) -> Unit = { id ->
+                if (navController.currentDestination?.id != id) navController.navigate(id)
+            }
+            streamdostNavMenu.setOnClickListener { goTo(R.id.navigation_settings) }
+            streamdostNavWatch.setOnClickListener { goTo(R.id.navigation_home) }
+            streamdostNavAnime.setOnClickListener {
+                nextSearchQuery = "anime"
+                goTo(R.id.navigation_search)
+            }
+            streamdostNavMovies.setOnClickListener {
+                nextSearchQuery = "movies"
+                goTo(R.id.navigation_search)
+            }
+            streamdostNavSeries.setOnClickListener {
+                nextSearchQuery = "series"
+                goTo(R.id.navigation_search)
+            }
+            streamdostNavLibrary.setOnClickListener { goTo(R.id.navigation_library) }
+            streamdostNavSearch.setOnClickListener { goTo(R.id.navigation_search) }
+        }
 
         binding?.navView?.apply {
             itemRippleColor = rippleColor

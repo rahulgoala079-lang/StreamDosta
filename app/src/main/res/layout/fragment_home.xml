@@ -15,7 +15,7 @@
         android:layout_gravity="top"
         android:orientation="vertical"
         android:background="#000000"
-        android:paddingTop="44dp"
+        android:paddingTop="10dp"
         android:paddingBottom="6dp"
         android:elevation="12dp"
         android:translationZ="12dp"
